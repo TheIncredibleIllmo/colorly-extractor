@@ -1,21 +1,33 @@
 import argparse
 import csv
 import io
+import os
 import re
+from collections.abc import Mapping
 from pathlib import Path
 
 import numpy as np
 import pdfplumber
 import pypdf
 import pypdfium2 as pdfium
+from dotenv import dotenv_values
 from PIL import Image, ImageCms
 
 
-# Folders are relative to this repo, so the script runs the same on any machine.
-# Override them with --input / --output.
+# Where the PDFs are read from and the CSVs written to. Nothing machine-specific is
+# committed: by default both folders sit inside this repo; set COLORLY_EXTRACTOR_INPUT_DIR
+# and COLORLY_EXTRACTOR_OUTPUT_DIR (in your shell or in the gitignored .env) to use others,
+# or pass --input / --output. Order: command line, then environment, then .env, then default.
 REPO_DIR = Path(__file__).resolve().parent
 DEFAULT_DIR = REPO_DIR / "pdfs" / "vallejo"
 OUTPUT_DIR = REPO_DIR / "output"
+INPUT_ENV = "COLORLY_EXTRACTOR_INPUT_DIR"
+OUTPUT_ENV = "COLORLY_EXTRACTOR_OUTPUT_DIR"
+
+
+def load_environment() -> dict[str, str | None]:
+    """The real environment over the values in .env, without changing os.environ."""
+    return {**dotenv_values(REPO_DIR / ".env"), **os.environ}
 
 CODE_RE = re.compile(r"^\d{2}\.\d{3}$")
 GERMAN_LABEL_RE = re.compile(
@@ -572,21 +584,24 @@ def write_csv(filename: str, rows: list[dict], output_dir: Path, label: str) -> 
     return output_path
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_args(
+    argv: list[str] | None = None, env: Mapping[str, str | None] | None = None
+) -> argparse.Namespace:
+    env = load_environment() if env is None else env
     parser = argparse.ArgumentParser(
         description="Read Vallejo's PDF colour charts and write the CSVs the Colorly catalog import takes."
     )
     parser.add_argument(
         "--input",
         type=Path,
-        default=DEFAULT_DIR,
-        help=f"folder with the chart PDFs (default: {DEFAULT_DIR})",
+        default=Path(env.get(INPUT_ENV) or DEFAULT_DIR),
+        help=f"folder with the chart PDFs (default: ${INPUT_ENV}, else pdfs/vallejo in this repo)",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=OUTPUT_DIR,
-        help=f"folder the CSVs are written to (default: {OUTPUT_DIR})",
+        default=Path(env.get(OUTPUT_ENV) or OUTPUT_DIR),
+        help=f"folder the CSVs are written to (default: ${OUTPUT_ENV}, else output in this repo)",
     )
     return parser.parse_args(argv)
 
@@ -599,7 +614,7 @@ def main(argv: list[str] | None = None):
     if not input_dir.exists():
         raise FileNotFoundError(
             f"PDF directory not found: {input_dir}\n"
-            "Put Vallejo's chart PDFs there, or pass --input <folder>."
+            f"Put Vallejo's chart PDFs there, or set {INPUT_ENV} (in .env) or pass --input <folder>."
         )
 
     pdfs = sorted(input_dir.glob("*.pdf"))
