@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Vallejo's chart PDFs are theirs, not ours: keep them out of the repo.
+pdfs/**/*.pdf
+
+# Generated CSVs: rebuild them with the extractor.
+output/*.csv
+
+# Local settings
+.claude/settings.local.json
