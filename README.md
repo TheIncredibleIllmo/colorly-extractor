@@ -21,11 +21,16 @@ pip install -r requirements-dev.txt
 
    The CSVs are written to `output/`: one per range (`model_color.csv`, `liquid_metal.csv`, …) and a master `vallejo_all.csv`. They are not committed either.
 
-Use other folders with `--input` and `--output`:
+### Using other folders
+
+By default both folders are inside the repo. To use others without putting a path in the code, copy `.env.example` to `.env` (gitignored, so your paths stay on your machine) and fill in:
 
 ```bash
-python extractor.py --input ~/Downloads/vallejo-charts --output ~/Desktop/csv
+COLORLY_EXTRACTOR_INPUT_DIR=/path/to/vallejo-charts
+COLORLY_EXTRACTOR_OUTPUT_DIR=/path/to/csv
 ```
+
+The same two names work as ordinary environment variables, and `--input` / `--output` override for a single run. Order: command line, then environment variable, then `.env`, then the repo folders.
 
 ## Output columns
 
