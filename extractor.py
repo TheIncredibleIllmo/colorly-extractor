@@ -95,17 +95,14 @@ FINISH_IN_NAME = [
     (re.compile(r"\bmat(?:t|te)?\b", re.IGNORECASE), "Matte"),
 ]
 
-# Volúmenes (ml) que dicen los textos de los PDF: Model Color y Model Air, "botellas de 18 ml"; Liquid Metal,
-# "botellas de 35 ml"; Plastic Putty 70.400, "botella de 18 ml"; los lavados Sepia y Negro de Game Color, "200 ml".
+# Volúmenes (ml) que dicen los textos de los PDF: Liquid Metal, "botellas de 35 ml"; Plastic Putty 70.400,
+# "botella de 18 ml"; los lavados Sepia y Negro de Game Color, "200 ml". Model Color y Model Air dicen "18 ml" en los
+# PDF, pero el dueño del proyecto decidió que llevan 17 ml como el resto de los colores de Vallejo.
 # Donde los PDF no dicen el tamaño, un color (una fila con hex) lleva el tamaño habitual de Vallejo, 17 ml
 # (indicado por el dueño del proyecto: la botella más pequeña de todos sus colores). Un producto sin color
 # (barnices, mediums, el resto de auxiliares) no lleva tamaño si los PDF no lo dicen.
 DEFAULT_COLOR_VOLUME_ML = 17
 VOLUME_BY_RANGE = {
-    "Model Color": 18,
-    "Model Color Metallic": 18,
-    "Model Air": 18,
-    "Model Air Metallic": 18,
     "Liquid Metal": 35,
 }
 VOLUME_BY_CODE = {"70.400": 18, "73.200": 200, "73.201": 200}

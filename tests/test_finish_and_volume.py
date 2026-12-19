@@ -50,14 +50,15 @@ def test_a_word_that_only_contains_matt_is_not_a_finish():
     "section, code, hex_value, expected",
     [
         # what the charts state wins
-        ("Model Color", "70.951", "#FFFFFF", "18"),
-        ("Model Color Metallic", "70.801", "#C0A040", "18"),
-        ("Model Air", "71.001", "#FFFFFF", "18"),
-        ("Model Air Metallic", "71.062", "#AAAAAA", "18"),
         ("Liquid Metal", "77.701", "#C8A24A", "35"),
         ("Auxiliary Products", "70.400", "", "18"),
         ("Game Color Wash", "73.200", "#8C6129", "200"),
         ("Game Color Wash", "73.201", "#333034", "200"),
+        # Model Color and Model Air: the charts say 18 ml, the project owner decided 17
+        ("Model Color", "70.951", "#FFFFFF", "17"),
+        ("Model Color Metallic", "70.801", "#C0A040", "17"),
+        ("Model Air", "71.001", "#FFFFFF", "17"),
+        ("Model Air Metallic", "71.062", "#AAAAAA", "17"),
         # a colour the charts give no size for is a 17 ml bottle
         ("Game Color Wash", "73.202", "#112233", "17"),
         ("Game Color", "72.001", "#FF0000", "17"),
