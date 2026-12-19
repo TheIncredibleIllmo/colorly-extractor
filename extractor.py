@@ -79,7 +79,51 @@ CSV_COLUMNS = {
     "name_en": "name",
     "name_es": "nameEs",
     "hex": "hex",
+    "finish": "finish",
+    "volume_ml": "volumeMl",
 }
+
+# Acabado de Vallejo. Los PDF no lo dan color por color, así que se decide así (acordado con el dueño del proyecto):
+# 1) si el nombre en inglés lo dice (Gloss Varnish, Satin Varnish, Matt Varnish), eso;
+# 2) metálicos: Gloss; tintas (Ink), Fluo y Xpress: Satin;
+# 3) todo lo demás: Matte.
+GLOSS_RANGES = {"Model Color Metallic", "Game Color Metallic", "Model Air Metallic", "Liquid Metal"}
+SATIN_RANGES = {"Game Color Ink", "Game Color Fluo", "Xpress Color", "Xpress Color Intense"}
+FINISH_IN_NAME = [
+    (re.compile(r"\bgloss(?:y)?\b", re.IGNORECASE), "Gloss"),
+    (re.compile(r"\bsatin\b", re.IGNORECASE), "Satin"),
+    (re.compile(r"\bmat(?:t|te)?\b", re.IGNORECASE), "Matte"),
+]
+
+# Volúmenes (ml) que dicen los textos de los PDF: Model Color y Model Air, "botellas de 18 ml"; Liquid Metal,
+# "botellas de 35 ml"; Plastic Putty 70.400, "botella de 18 ml"; los lavados Sepia y Negro de Game Color, "200 ml".
+# Donde los PDF no dicen el tamaño (Game Color, Game Air, imprimaciones, el resto de auxiliares) se deja vacío.
+VOLUME_BY_RANGE = {
+    "Model Color": 18,
+    "Model Color Metallic": 18,
+    "Model Air": 18,
+    "Model Air Metallic": 18,
+    "Liquid Metal": 35,
+}
+VOLUME_BY_CODE = {"70.400": 18, "73.200": 200, "73.201": 200}
+
+
+def finish_for(section: str, name_en: str) -> str:
+    """Matte, Satin or Gloss for a Vallejo paint (see GLOSS_RANGES, SATIN_RANGES)."""
+    for pattern, finish in FINISH_IN_NAME:
+        if pattern.search(name_en):
+            return finish
+    if section in GLOSS_RANGES:
+        return "Gloss"
+    if section in SATIN_RANGES:
+        return "Satin"
+    return "Matte"
+
+
+def volume_for(section: str, code: str) -> str:
+    """The bottle size in ml the charts state for this paint, or "" when they do not say."""
+    volume = VOLUME_BY_CODE.get(code) or VOLUME_BY_RANGE.get(section)
+    return str(volume) if volume else ""
 
 
 def build_icc_transform(pdf_path: Path):
@@ -281,6 +325,8 @@ def make_row(
         "name_en": name_en,
         "name_es": name_es,
         "hex": hex_value,
+        "finish": finish_for(section, name_en),
+        "volume_ml": volume_for(section, code),
     }
 
 
