@@ -1,4 +1,4 @@
-"""The CSV headers are a contract with the catalog import (Colorly.Api/Features/Admin/CatalogCsv.cs).
+"""The CSV headers are a contract with the catalog import (Colorlyb.Api/Features/Admin/CatalogCsv.cs).
 
 If the import's column names change, these tests fail until CSV_COLUMNS follows.
 """

@@ -15,14 +15,14 @@ from PIL import Image, ImageCms
 
 
 # Where the PDFs are read from and the CSVs written to. Nothing machine-specific is
-# committed: by default both folders sit inside this repo; set COLORLY_EXTRACTOR_INPUT_DIR
-# and COLORLY_EXTRACTOR_OUTPUT_DIR (in your shell or in the gitignored .env) to use others,
+# committed: by default both folders sit inside this repo; set COLORLYB_EXTRACTOR_INPUT_DIR
+# and COLORLYB_EXTRACTOR_OUTPUT_DIR (in your shell or in the gitignored .env) to use others,
 # or pass --input / --output. Order: command line, then environment, then .env, then default.
 REPO_DIR = Path(__file__).resolve().parent
 DEFAULT_DIR = REPO_DIR / "pdfs" / "vallejo"
 OUTPUT_DIR = REPO_DIR / "output"
-INPUT_ENV = "COLORLY_EXTRACTOR_INPUT_DIR"
-OUTPUT_ENV = "COLORLY_EXTRACTOR_OUTPUT_DIR"
+INPUT_ENV = "COLORLYB_EXTRACTOR_INPUT_DIR"
+OUTPUT_ENV = "COLORLYB_EXTRACTOR_OUTPUT_DIR"
 
 
 def load_environment() -> dict[str, str | None]:
@@ -68,7 +68,7 @@ ES_LOOKUP_PRIORITY = {
     "Auxiliary Products": 2,
 }
 
-# Campo que recoge el extractor -> nombre de columna que espera la importación del catálogo de Colorly.
+# Campo que recoge el extractor -> nombre de columna que espera la importación del catálogo de Colorlyb.
 # No hay columna de código de barras: la importación calcula el EAN-13 de Vallejo a partir de brand_code
 # (8429551 + 5 dígitos + dígito de control) y lo guarda marcado como "calculado" hasta que una botella lo confirme.
 # Un hex vacío (barnices, mediums) es un producto sin color, no un error.
@@ -589,7 +589,7 @@ def parse_args(
 ) -> argparse.Namespace:
     env = load_environment() if env is None else env
     parser = argparse.ArgumentParser(
-        description="Read Vallejo's PDF colour charts and write the CSVs the Colorly catalog import takes."
+        description="Read Vallejo's PDF colour charts and write the CSVs the Colorlyb catalog import takes."
     )
     parser.add_argument(
         "--input",

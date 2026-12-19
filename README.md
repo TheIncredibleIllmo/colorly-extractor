@@ -1,6 +1,6 @@
-# colorly-extractor
+# colorlyb-extractor
 
-Reads Vallejo's PDF colour charts and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
+Reads Vallejo's PDF colour charts and writes the CSV files the Colorlyb catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorlyb-api/docs/workflows/database-seeding.md)).
 
 ## Setup
 
@@ -26,8 +26,8 @@ pip install -r requirements-dev.txt
 By default both folders are inside the repo. To use others without putting a path in the code, copy `.env.example` to `.env` (gitignored, so your paths stay on your machine) and fill in:
 
 ```bash
-COLORLY_EXTRACTOR_INPUT_DIR=/path/to/vallejo-charts
-COLORLY_EXTRACTOR_OUTPUT_DIR=/path/to/csv
+COLORLYB_EXTRACTOR_INPUT_DIR=/path/to/vallejo-charts
+COLORLYB_EXTRACTOR_OUTPUT_DIR=/path/to/csv
 ```
 
 The same two names work as ordinary environment variables, and `--input` / `--output` override for a single run. Order: command line, then environment variable, then `.env`, then the repo folders.
@@ -45,7 +45,7 @@ The same two names work as ordinary environment variables, and `--input` / `--ou
 | `nameEs` | Spanish name, blank when no chart gives it |
 | `hex` | the swatch, `#RRGGBB`; blank for clear products (varnishes, mediums), which the import stores with no colour |
 
-There is **no barcode column** on purpose. For Vallejo the import works the EAN-13 out from the code and stores it as *derived*, so the formula lives in one tested place (`Colorly.Core/VallejoBarcodes.cs`) and a confirmed barcode is never confused with a computed one.
+There is **no barcode column** on purpose. For Vallejo the import works the EAN-13 out from the code and stores it as *derived*, so the formula lives in one tested place (`Colorlyb.Core/VallejoBarcodes.cs`) and a confirmed barcode is never confused with a computed one.
 
 ## Tests
 
@@ -53,4 +53,4 @@ There is **no barcode column** on purpose. For Vallejo the import works the EAN-
 python -m pytest
 ```
 
-They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `extractor.py` to match.
+They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorlyb-api`). When the import's columns change, change `CSV_COLUMNS` in `extractor.py` to match.
