@@ -58,7 +58,7 @@ The charts do not give a finish colour by colour, so it is decided here (and onl
 
 ### Volume
 
-What the charts say in their text wins: Model Color and Model Air (colours and their metallics) 18 ml, Liquid Metal 35 ml, Plastic Putty 70.400 18 ml, the Sepia and Black washes (73.200, 73.201) 200 ml. Any other paint with a colour (Game Color, Game Air, Xpress, the primers, …) is **17 ml**, Vallejo's usual smallest bottle (`DEFAULT_COLOR_VOLUME_ML`). A clear product (a varnish or medium) with no size in the charts stays blank.
+What the charts say in their text wins: Liquid Metal 35 ml, Plastic Putty 70.400 18 ml, the Sepia and Black washes (73.200, 73.201) 200 ml. Every other paint with a colour is **17 ml**, Vallejo's usual smallest bottle (`DEFAULT_COLOR_VOLUME_ML`), **including Model Color and Model Air**, whose charts say 18 ml: the project owner chose 17 for them. A clear product (a varnish or medium) with no size in the charts stays blank.
 
 ### Not written
 
