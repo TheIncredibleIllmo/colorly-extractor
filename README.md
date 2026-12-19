@@ -34,7 +34,7 @@ The same two names work as ordinary environment variables, and `--input` / `--ou
 
 ## Output columns
 
-`brand, category, brandCode, name, nameEs, hex`, UTF-8 with a BOM.
+`brand, category, brandCode, name, nameEs, hex, finish, volumeMl`, UTF-8 with a BOM.
 
 | Column | From the chart |
 |---|---|
@@ -44,6 +44,26 @@ The same two names work as ordinary environment variables, and `--input` / `--ou
 | `name` | English name |
 | `nameEs` | Spanish name, blank when no chart gives it |
 | `hex` | the swatch, `#RRGGBB`; blank for clear products (varnishes, mediums), which the import stores with no colour |
+| `finish` | `Matte`, `Satin` or `Gloss`: see below |
+| `volumeMl` | the bottle size in ml when the charts state it, otherwise blank: see below |
+
+### Finish
+
+The charts do not give a finish colour by colour, so it is decided here (and only for Vallejo):
+
+1. A finish in the English name wins: `Gloss Varnish` is Gloss, `Satin Varnish` is Satin, `Matt Varnish` is Matte.
+2. Metallics (Model Color Metallic, Game Color Metallic, Model Air Metallic, Liquid Metal) are **Gloss**.
+3. Inks, Fluo and Xpress (Xpress Color, Xpress Color Intense) are **Satin**.
+4. Everything else is **Matte**.
+
+### Volume
+
+Only what the charts say in their text: Model Color and Model Air (colours and their metallics) 18 ml, Liquid Metal 35 ml, Plastic Putty 70.400 18 ml, the Sepia and Black washes (73.200, 73.201) 200 ml. Game Color, Game Air, the primers and the other auxiliary products have no size in the charts, so the column is blank for them (add it by hand or extend `VOLUME_BY_RANGE` / `VOLUME_BY_CODE` in `extractor.py` if you know it).
+
+### Not written
+
+- **Release year** (`releasedYear`): the charts do not state one.
+- **Equivalents in other brands**: the charts list Citadel, RAL, RLM and FS references, but the catalog import has no column for equivalents. Colorly works them out itself from the paint colours (ΔE2000), so they appear as soon as another brand's paints are in the catalog.
 
 There is **no barcode column** on purpose. For Vallejo the import works the EAN-13 out from the code and stores it as *derived*, so the formula lives in one tested place (`Colorly.Core/VallejoBarcodes.cs`) and a confirmed barcode is never confused with a computed one.
 

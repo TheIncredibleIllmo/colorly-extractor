@@ -36,6 +36,8 @@ def test_write_csv_uses_import_headers_and_a_bom(tmp_path: Path):
         "name_en": "White",
         "name_es": "Blanco",
         "hex": "#FFFFFF",
+        "finish": "Matte",
+        "volume_ml": "18",
     }
     path = extractor.write_csv("t.csv", [row], tmp_path, "test")
 
@@ -50,6 +52,8 @@ def test_write_csv_uses_import_headers_and_a_bom(tmp_path: Path):
             "name": "White",
             "nameEs": "Blanco",
             "hex": "#FFFFFF",
+            "finish": "Matte",
+            "volumeMl": "18",
         }
     ]
 
