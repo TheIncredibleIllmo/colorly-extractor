@@ -47,25 +47,30 @@ def test_a_word_that_only_contains_matt_is_not_a_finish():
 
 
 @pytest.mark.parametrize(
-    "section, code, expected",
+    "section, code, hex_value, expected",
     [
-        ("Model Color", "70.951", "18"),
-        ("Model Color Metallic", "70.801", "18"),
-        ("Model Air", "71.001", "18"),
-        ("Model Air Metallic", "71.062", "18"),
-        ("Liquid Metal", "77.701", "35"),
-        ("Auxiliary Products", "70.400", "18"),
-        ("Game Color Wash", "73.200", "200"),
-        ("Game Color Wash", "73.201", "200"),
-        ("Game Color Wash", "73.202", ""),
-        ("Game Color", "72.001", ""),
-        ("Game Air", "76.001", ""),
-        ("Surface Primer", "70.602", ""),
-        ("Auxiliary Products", "70.510", ""),
+        # what the charts state wins
+        ("Model Color", "70.951", "#FFFFFF", "18"),
+        ("Model Color Metallic", "70.801", "#C0A040", "18"),
+        ("Model Air", "71.001", "#FFFFFF", "18"),
+        ("Model Air Metallic", "71.062", "#AAAAAA", "18"),
+        ("Liquid Metal", "77.701", "#C8A24A", "35"),
+        ("Auxiliary Products", "70.400", "", "18"),
+        ("Game Color Wash", "73.200", "#8C6129", "200"),
+        ("Game Color Wash", "73.201", "#333034", "200"),
+        # a colour the charts give no size for is a 17 ml bottle
+        ("Game Color Wash", "73.202", "#112233", "17"),
+        ("Game Color", "72.001", "#FF0000", "17"),
+        ("Game Air", "76.001", "#FFFFFF", "17"),
+        ("Game Color Ink", "72.091", "#000000", "17"),
+        ("Xpress Color", "72.401", "#123456", "17"),
+        ("Surface Primer", "70.602", "#000000", "17"),
+        # a clear product with no size in the charts has none
+        ("Auxiliary Products", "70.510", "", ""),
     ],
 )
-def test_the_volume_is_only_what_the_charts_state(section, code, expected):
-    assert extractor.volume_for(section, code) == expected
+def test_the_volume_is_what_the_charts_state_else_17_for_a_colour(section, code, hex_value, expected):
+    assert extractor.volume_for(section, code, hex_value) == expected
 
 
 def test_make_row_carries_both():

@@ -97,7 +97,10 @@ FINISH_IN_NAME = [
 
 # Volúmenes (ml) que dicen los textos de los PDF: Model Color y Model Air, "botellas de 18 ml"; Liquid Metal,
 # "botellas de 35 ml"; Plastic Putty 70.400, "botella de 18 ml"; los lavados Sepia y Negro de Game Color, "200 ml".
-# Donde los PDF no dicen el tamaño (Game Color, Game Air, imprimaciones, el resto de auxiliares) se deja vacío.
+# Donde los PDF no dicen el tamaño, un color (una fila con hex) lleva el tamaño habitual de Vallejo, 17 ml
+# (indicado por el dueño del proyecto: la botella más pequeña de todos sus colores). Un producto sin color
+# (barnices, mediums, el resto de auxiliares) no lleva tamaño si los PDF no lo dicen.
+DEFAULT_COLOR_VOLUME_ML = 17
 VOLUME_BY_RANGE = {
     "Model Color": 18,
     "Model Color Metallic": 18,
@@ -120,9 +123,9 @@ def finish_for(section: str, name_en: str) -> str:
     return "Matte"
 
 
-def volume_for(section: str, code: str) -> str:
-    """The bottle size in ml the charts state for this paint, or "" when they do not say."""
-    volume = VOLUME_BY_CODE.get(code) or VOLUME_BY_RANGE.get(section)
+def volume_for(section: str, code: str, hex_value: str = "") -> str:
+    """The bottle size in ml: what the charts state; else 17 for a paint with a colour; else "" (a clear product)."""
+    volume = VOLUME_BY_CODE.get(code) or VOLUME_BY_RANGE.get(section) or (DEFAULT_COLOR_VOLUME_ML if hex_value else None)
     return str(volume) if volume else ""
 
 
@@ -326,7 +329,7 @@ def make_row(
         "name_es": name_es,
         "hex": hex_value,
         "finish": finish_for(section, name_en),
-        "volume_ml": volume_for(section, code),
+        "volume_ml": volume_for(section, code, hex_value),
     }
 
 
