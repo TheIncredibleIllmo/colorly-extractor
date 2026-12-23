@@ -1,6 +1,6 @@
 # colorly-extractor
 
-Reads Vallejo's PDF colour charts and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
+Reads Vallejo's and Monument's PDF colour charts and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
 
 ## Setup
 
@@ -21,16 +21,25 @@ pip install -r requirements-dev.txt
 
    The CSVs are written to `output/`: one per range (`model_color.csv`, `liquid_metal.csv`, …) and a master `vallejo_all.csv`. They are not committed either.
 
+For **Monument**, put its "Swatch List" PDF in `pdfs/monument/` and run:
+
+```bash
+python extractor.py --brand monument
+```
+
+It writes `output/monument_all.csv`. See [Monument](#monument) below; the sections before it describe Vallejo.
+
 ### Using other folders
 
 By default both folders are inside the repo. To use others without putting a path in the code, copy `.env.example` to `.env` (gitignored, so your paths stay on your machine) and fill in:
 
 ```bash
 COLORLY_EXTRACTOR_INPUT_DIR=/path/to/vallejo-charts
+COLORLY_EXTRACTOR_MONUMENT_INPUT_DIR=/path/to/monument-charts
 COLORLY_EXTRACTOR_OUTPUT_DIR=/path/to/csv
 ```
 
-The same two names work as ordinary environment variables, and `--input` / `--output` override for a single run. Order: command line, then environment variable, then `.env`, then the repo folders.
+The same names work as ordinary environment variables, and `--input` / `--output` override for a single run. Order: command line, then environment variable, then `.env`, then the repo folders.
 
 ## Output columns
 
@@ -67,13 +76,29 @@ What the charts say in their text wins: Liquid Metal 35 ml, Plastic Putty 70.400
 
 There is **no barcode column** on purpose. For Vallejo the import works the EAN-13 out from the code and stores it as *derived*, so the formula lives in one tested place (`Colorly.Core/VallejoBarcodes.cs`) and a confirmed barcode is never confused with a computed one.
 
+## Monument
+
+`monument.py` reads one page of round swatches, 227 products, and adds 11 that Monument sells but does not put on the chart (varnishes, mediums, brush-on primers, sprays): 238 rows. Monument's other two PDFs, "Hues" and "Set List", repeat the same paints, so they are ignored if present.
+
+| Column | How it is filled |
+|---|---|
+| `brandCode` | the full code printed on the bottle. The chart shortens it: `001` is `MPA-001`, `S01` is `MPA-S01`, `E001` is `MEA-001`, `P-002` is `MPAP-002`; `AMP-002` and `MWP-01` are already full |
+| `category` | the heading on the chart; `Auxiliary Products` and `Spray Paints` for products not on it |
+| `hex` | read from the rendered swatch, clear of its text. The PDF has no colour profile, so colours are close, not exact. A 1-Step swatch fades from light to dark: the middle is taken. Blank for basing textures, mediums and clear varnishes |
+| `finish` | the big letter on the chart: S is `Satin`, G and M (metallic) are `Gloss`, none is `Matte`. Blank for textures, pigments and two mediums |
+| `volumeMl` | 22, except Expert Acrylics 30, weathering pigments 37, primers, textures and mediums 120, sprays 500 |
+| `nameEs` | blank: Monument gives no Spanish names |
+| `barcode` | from an optional `barcodes.csv` (`brandCode,barcode`) next to the PDF, not committed; each check digit is verified. Blank when not listed. The import derives `MPA-001` to `MPA-075` itself |
+
+An unknown code or heading stops the run, so a new chart cannot lose paints silently. The big letters are drawings, so a new chart with more of them needs `SATIN_CODES`, `GLOSS_CODES` and `METALLIC_CODES` updated.
+
 ## Tests
 
 ```bash
 python -m pytest
 ```
 
-They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `extractor.py` to match.
+They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `catalog_csv.py` to match. The test that reads Monument's real chart is skipped when the PDF is not in `pdfs/monument/`.
 
 ## Pull requests
 

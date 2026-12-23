@@ -1,5 +1,4 @@
 import argparse
-import csv
 import io
 import os
 import re
@@ -13,6 +12,9 @@ import pypdfium2 as pdfium
 from dotenv import dotenv_values
 from PIL import Image, ImageCms
 
+import monument
+from catalog_csv import CSV_COLUMNS, write_csv
+
 
 # Where the PDFs are read from and the CSVs written to. Nothing machine-specific is
 # committed: by default both folders sit inside this repo; set COLORLY_EXTRACTOR_INPUT_DIR
@@ -22,6 +24,8 @@ REPO_DIR = Path(__file__).resolve().parent
 DEFAULT_DIR = REPO_DIR / "pdfs" / "vallejo"
 OUTPUT_DIR = REPO_DIR / "output"
 INPUT_ENV = "COLORLY_EXTRACTOR_INPUT_DIR"
+MONUMENT_DIR = REPO_DIR / "pdfs" / "monument"
+MONUMENT_INPUT_ENV = "COLORLY_EXTRACTOR_MONUMENT_INPUT_DIR"
 OUTPUT_ENV = "COLORLY_EXTRACTOR_OUTPUT_DIR"
 
 
@@ -68,20 +72,8 @@ ES_LOOKUP_PRIORITY = {
     "Auxiliary Products": 2,
 }
 
-# Campo que recoge el extractor -> nombre de columna que espera la importación del catálogo de Colorly.
-# No hay columna de código de barras: la importación calcula el EAN-13 de Vallejo a partir de brand_code
+# Vallejo no lleva columna de código de barras: la importación calcula su EAN-13 a partir de brand_code
 # (8429551 + 5 dígitos + dígito de control) y lo guarda marcado como "calculado" hasta que una botella lo confirme.
-# Un hex vacío (barnices, mediums) es un producto sin color, no un error.
-CSV_COLUMNS = {
-    "brand": "brand",
-    "range": "category",
-    "brand_code": "brandCode",
-    "name_en": "name",
-    "name_es": "nameEs",
-    "hex": "hex",
-    "finish": "finish",
-    "volume_ml": "volumeMl",
-}
 
 # Acabado de Vallejo. Los PDF no lo dan color por color, así que se decide así (acordado con el dueño del proyecto):
 # 1) si el nombre en inglés lo dice (Gloss Varnish, Satin Varnish, Matt Varnish), eso;
@@ -619,29 +611,18 @@ def detect_pdf_type(pdf_path: Path) -> str | None:
     return None
 
 
-def write_csv(filename: str, rows: list[dict], output_dir: Path, label: str) -> Path:
-    output_path = output_dir / filename
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(CSV_COLUMNS.values()))
-        writer.writeheader()
-        writer.writerows({CSV_COLUMNS[field]: row[field] for field in CSV_COLUMNS} for row in rows)
-    print(f"{label:24s}: exported {len(rows):3d} rows -> {output_path}")
-    return output_path
-
-
 def parse_args(
     argv: list[str] | None = None, env: Mapping[str, str | None] | None = None
 ) -> argparse.Namespace:
     env = load_environment() if env is None else env
     parser = argparse.ArgumentParser(
-        description="Read Vallejo's PDF colour charts and write the CSVs the Colorly catalog import takes."
+        description="Read a brand's PDF colour charts and write the CSVs the Colorly catalog import takes."
     )
+    parser.add_argument("--brand", choices=["vallejo", "monument"], default="vallejo")
     parser.add_argument(
         "--input",
         type=Path,
-        default=Path(env.get(INPUT_ENV) or DEFAULT_DIR),
-        help=f"folder with the chart PDFs (default: ${INPUT_ENV}, else pdfs/vallejo in this repo)",
+        help=f"folder with the chart PDFs (default: ${INPUT_ENV} or ${MONUMENT_INPUT_ENV}, else pdfs/<brand> in this repo)",
     )
     parser.add_argument(
         "--output",
@@ -649,7 +630,11 @@ def parse_args(
         default=Path(env.get(OUTPUT_ENV) or OUTPUT_DIR),
         help=f"folder the CSVs are written to (default: ${OUTPUT_ENV}, else output in this repo)",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.input is None:
+        variable, folder = (MONUMENT_INPUT_ENV, MONUMENT_DIR) if args.brand == "monument" else (INPUT_ENV, DEFAULT_DIR)
+        args.input = Path(env.get(variable) or folder)
+    return args
 
 
 def main(argv: list[str] | None = None):
@@ -660,8 +645,12 @@ def main(argv: list[str] | None = None):
     if not input_dir.exists():
         raise FileNotFoundError(
             f"PDF directory not found: {input_dir}\n"
-            f"Put Vallejo's chart PDFs there, or set {INPUT_ENV} (in .env) or pass --input <folder>."
+            "Put the brand's chart PDFs there, or set its folder in .env (see .env.example) or pass --input <folder>."
         )
+
+    if args.brand == "monument":
+        monument.run(input_dir, output_dir)
+        return
 
     pdfs = sorted(input_dir.glob("*.pdf"))
     if not pdfs:
