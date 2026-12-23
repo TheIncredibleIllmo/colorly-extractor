@@ -1,6 +1,6 @@
 # colorly-extractor
 
-Reads Vallejo's and Monument's PDF colour charts and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
+Reads Vallejo's, Monument's and AK's PDF colour charts and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
 
 ## Setup
 
@@ -29,6 +29,8 @@ python extractor.py --brand monument
 
 It writes `output/monument_all.csv`. See [Monument](#monument) below; the sections before it describe Vallejo.
 
+For **AK** (3rd Generation), put its two PDFs in `pdfs/ak/` and run `python extractor.py --brand ak`. It writes `output/ak_all.csv`. See [AK](#ak).
+
 ### Using other folders
 
 By default both folders are inside the repo. To use others without putting a path in the code, copy `.env.example` to `.env` (gitignored, so your paths stay on your machine) and fill in:
@@ -36,6 +38,7 @@ By default both folders are inside the repo. To use others without putting a pat
 ```bash
 COLORLY_EXTRACTOR_INPUT_DIR=/path/to/vallejo-charts
 COLORLY_EXTRACTOR_MONUMENT_INPUT_DIR=/path/to/monument-charts
+COLORLY_EXTRACTOR_AK_INPUT_DIR=/path/to/ak-pdfs
 COLORLY_EXTRACTOR_OUTPUT_DIR=/path/to/csv
 ```
 
@@ -92,13 +95,35 @@ There is **no barcode column** on purpose. For Vallejo the import works the EAN-
 
 An unknown code or heading stops the run, so a new chart cannot lose paints silently. The big letters are drawings, so a new chart with more of them needs `SATIN_CODES`, `GLOSS_CODES` and `METALLIC_CODES` updated.
 
+## AK
+
+`ak.py` reads the ruled tables of two AK Interactive documents, both needed, whatever the files are called:
+
+| Document | Gives |
+|---|---|
+| "3rd Generation Acrylics" dossier, 2021 | 356 rows: the general range (`AK11001` to `AK11236`), AFV and Figures |
+| "Equivalencias 2021" | the 120 Air colours (`AK11801` to `AK11920`), which the dossier announces but does not list. Its other rows repeat the dossier and are ignored |
+
+It adds 31 products that no table lists (`NOT_IN_THE_TABLES`): primers, varnishes, thinner and cleaners, and what AK released later (Color Punch, effects, coloured primers). Sets are not paints, so they are left out. Total: 507 rows.
+
+| Column | How it is filled |
+|---|---|
+| `category` | the type on the bottle's label. In the general table it is only a cell colour: yellow Intense, orange Standard, light blue Pastel, dark blue Metallic, brown Ink, grey Auxiliary Products |
+| `hex` | the middle of the colour cell on the rendered page. The PDFs have no colour profile, so colours are close, not exact. Color Punch and primers come from AK's shop pictures; a primer's is only approximate. Blank for mediums (a grey placeholder in the table), varnishes, cleaners and effects |
+| `finish` | the dossier says "perfect matte", so `Matte`; metallics `Gloss` and inks `Satin`, as for Vallejo; varnishes and mediums by their name, else blank |
+| `volumeMl` | 17, as the dossier says (AK's shop now writes 18 for the same bottle); primers, varnishes, thinner and flow improver 100; Perfect Cleaner 250 |
+| `nameEs` | from an optional `names_es.csv` (`brandCode,nameEs`) next to the PDFs, not committed |
+| `barcode` | from an optional `barcodes.csv`, as for Monument. Blank when not listed: the import derives most of them itself (`AkBarcodes.cs` in `colorly-api`) |
+
+A type, a row or a page that cannot be read completely stops the run.
+
 ## Tests
 
 ```bash
 python -m pytest
 ```
 
-They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `catalog_csv.py` to match. The test that reads Monument's real chart is skipped when the PDF is not in `pdfs/monument/`.
+They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `catalog_csv.py` to match. The tests that read the real Monument and AK PDFs are skipped when they are not in `pdfs/`.
 
 ## Pull requests
 

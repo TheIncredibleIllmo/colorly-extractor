@@ -5,7 +5,6 @@ code, the one printed on the bottle, adds a prefix (001 -> MPA-001). Monument's 
 "Set List", show the same paints in another order, so they are not needed.
 """
 
-import csv
 import re
 from pathlib import Path
 
@@ -14,9 +13,9 @@ import pdfplumber
 import pypdfium2 as pdfium
 
 from catalog_csv import CSV_COLUMNS_WITH_BARCODE, write_csv
+from inputs import BARCODES_FILE, fill, read_barcodes
 
 BRAND = "Monument"
-BARCODES_FILE = "barcodes.csv"
 
 # Chart heading -> bottle size in ml, from Monument's shop. The order is the order of the CSV.
 VOLUME_BY_RANGE = {
@@ -192,25 +191,6 @@ def add_products_not_on_the_chart(rows: list[dict]) -> list[dict]:
     return rows + extra
 
 
-def has_valid_check_digit(barcode: str) -> bool:
-    if not re.fullmatch(r"\d{12,13}", barcode):
-        return False
-    digits = [int(d) for d in barcode.zfill(13)]
-    return (10 - sum(d * (3 if i % 2 else 1) for i, d in enumerate(digits[:12])) % 10) % 10 == digits[12]
-
-
-def read_barcodes(path: Path) -> dict[str, str]:
-    """`brandCode,barcode` read off bottles or product pages. Optional: a paint not listed gets a blank barcode."""
-    if not path.exists():
-        return {}
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        barcodes = {row["brandCode"].strip(): row["barcode"].strip() for row in csv.DictReader(handle)}
-    wrong = [code for code, barcode in barcodes.items() if not has_valid_check_digit(barcode)]
-    if wrong:
-        raise ValueError(f"Not a valid barcode in {path.name} for: {', '.join(wrong)}")
-    return barcodes
-
-
 def is_swatch_list(pdf_path: Path) -> bool:
     with pdfplumber.open(str(pdf_path)) as pdf:
         return (pdf.metadata.get("Title") or "").strip().lower() == "swatch list"
@@ -227,12 +207,6 @@ def run(input_dir: Path, output_dir: Path) -> list[dict]:
     if len(set(codes)) != len(codes):
         raise ValueError("The chart has a code twice")
 
-    barcodes = read_barcodes(input_dir / BARCODES_FILE)
-    unknown = sorted(set(barcodes) - set(codes))
-    if unknown:
-        raise ValueError(f"{BARCODES_FILE} has codes that are not in the catalog: {', '.join(unknown)}")
-    for row in rows:
-        row["barcode"] = barcodes.get(row["brand_code"], "")
-
+    fill(rows, "barcode", read_barcodes(input_dir / BARCODES_FILE), BARCODES_FILE)
     write_csv("monument_all.csv", rows, output_dir, "ALL MONUMENT", CSV_COLUMNS_WITH_BARCODE)
     return rows
