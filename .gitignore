@@ -5,8 +5,9 @@
 __pycache__/
 .pytest_cache/
 
-# Vallejo's chart PDFs are theirs, not ours: keep them out of the repo.
+# The brands' chart PDFs are theirs, not ours: keep them out of the repo. The barcodes are input data like them.
 pdfs/**/*.pdf
+pdfs/**/barcodes.csv
 
 # Generated CSVs: rebuild them with the extractor.
 output/*.csv
