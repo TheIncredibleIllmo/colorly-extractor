@@ -12,6 +12,7 @@ import pypdfium2 as pdfium
 from dotenv import dotenv_values
 from PIL import Image, ImageCms
 
+import ak
 import monument
 from catalog_csv import CSV_COLUMNS, write_csv
 
@@ -26,7 +27,16 @@ OUTPUT_DIR = REPO_DIR / "output"
 INPUT_ENV = "COLORLY_EXTRACTOR_INPUT_DIR"
 MONUMENT_DIR = REPO_DIR / "pdfs" / "monument"
 MONUMENT_INPUT_ENV = "COLORLY_EXTRACTOR_MONUMENT_INPUT_DIR"
+AK_DIR = REPO_DIR / "pdfs" / "ak"
+AK_INPUT_ENV = "COLORLY_EXTRACTOR_AK_INPUT_DIR"
 OUTPUT_ENV = "COLORLY_EXTRACTOR_OUTPUT_DIR"
+
+# Brand -> the variable that names its PDF folder, and the folder used without it.
+INPUT_BY_BRAND = {
+    "vallejo": (INPUT_ENV, DEFAULT_DIR),
+    "monument": (MONUMENT_INPUT_ENV, MONUMENT_DIR),
+    "ak": (AK_INPUT_ENV, AK_DIR),
+}
 
 
 def load_environment() -> dict[str, str | None]:
@@ -618,11 +628,11 @@ def parse_args(
     parser = argparse.ArgumentParser(
         description="Read a brand's PDF colour charts and write the CSVs the Colorly catalog import takes."
     )
-    parser.add_argument("--brand", choices=["vallejo", "monument"], default="vallejo")
+    parser.add_argument("--brand", choices=list(INPUT_BY_BRAND), default="vallejo")
     parser.add_argument(
         "--input",
         type=Path,
-        help=f"folder with the chart PDFs (default: ${INPUT_ENV} or ${MONUMENT_INPUT_ENV}, else pdfs/<brand> in this repo)",
+        help="folder with the chart PDFs (default: the brand's variable in .env.example, else pdfs/<brand> in this repo)",
     )
     parser.add_argument(
         "--output",
@@ -632,7 +642,7 @@ def parse_args(
     )
     args = parser.parse_args(argv)
     if args.input is None:
-        variable, folder = (MONUMENT_INPUT_ENV, MONUMENT_DIR) if args.brand == "monument" else (INPUT_ENV, DEFAULT_DIR)
+        variable, folder = INPUT_BY_BRAND[args.brand]
         args.input = Path(env.get(variable) or folder)
     return args
 
@@ -648,8 +658,8 @@ def main(argv: list[str] | None = None):
             "Put the brand's chart PDFs there, or set its folder in .env (see .env.example) or pass --input <folder>."
         )
 
-    if args.brand == "monument":
-        monument.run(input_dir, output_dir)
+    if args.brand != "vallejo":
+        {"monument": monument, "ak": ak}[args.brand].run(input_dir, output_dir)
         return
 
     pdfs = sorted(input_dir.glob("*.pdf"))

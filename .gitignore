@@ -5,9 +5,10 @@
 __pycache__/
 .pytest_cache/
 
-# The brands' chart PDFs are theirs, not ours: keep them out of the repo. The barcodes are input data like them.
+# The brands' chart PDFs are theirs, not ours: keep them out of the repo. The barcodes and Spanish names are input data like them.
 pdfs/**/*.pdf
 pdfs/**/barcodes.csv
+pdfs/**/names_es.csv
 
 # Generated CSVs: rebuild them with the extractor.
 output/*.csv
