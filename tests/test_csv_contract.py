@@ -4,8 +4,13 @@ If the import's column names change, these tests fail until CSV_COLUMNS follows.
 """
 
 import csv
+import os
+import re
 from pathlib import Path
 
+import pytest
+
+import catalog_csv
 import extractor
 
 # Column names the import accepts (CatalogCsv.cs). `brand` and `name` are required.
@@ -15,8 +20,27 @@ IMPORT_COLUMNS = {
 }
 
 
+# The import's own file. The pipeline checks out colorly-api and points here; on a computer both repos are usually side by side.
+CATALOG_CSV = Path(
+    os.environ.get("COLORLY_CATALOG_CSV")
+    or extractor.REPO_DIR.parent / "colorly-api" / "Colorly.Api" / "Features" / "Admin" / "CatalogCsv.cs"
+)
+
+
+@pytest.mark.skipif(
+    not CATALOG_CSV.exists() and "COLORLY_CATALOG_CSV" not in os.environ, reason="colorly-api is not next to this repo"
+)
+def test_the_column_list_is_the_one_the_import_has():
+    source = CATALOG_CSV.read_text(encoding="utf-8-sig")
+    lists = re.findall(r"string\[\] (?:Required|Optional)Columns\s*=\s*\[(.*?)\];", source, re.DOTALL)
+
+    assert len(lists) == 2, "CatalogCsv.cs no longer declares its columns the way this test reads them"
+    assert set(re.findall(r'"(\w+)"', "".join(lists))) == IMPORT_COLUMNS
+
+
 def test_every_header_is_a_column_the_import_accepts():
     assert set(extractor.CSV_COLUMNS.values()) <= IMPORT_COLUMNS
+    assert set(catalog_csv.CSV_COLUMNS_WITH_BARCODE.values()) <= IMPORT_COLUMNS
 
 
 def test_the_required_columns_are_written():
