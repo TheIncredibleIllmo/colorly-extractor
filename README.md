@@ -74,3 +74,7 @@ python -m pytest
 ```
 
 They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `extractor.py` to match.
+
+## Pull requests
+
+Every pull request is reviewed by Claude through GitHub Actions (`.github/workflows/claude-code-review.yml`); mention `@claude` in a comment to ask it a question. A person still merges.
