@@ -9,6 +9,7 @@ __pycache__/
 pdfs/**/*.pdf
 pdfs/**/barcodes.csv
 pdfs/**/names_es.csv
+pdfs/**/paints.csv
 
 # Generated CSVs: rebuild them with the extractor.
 output/*.csv
