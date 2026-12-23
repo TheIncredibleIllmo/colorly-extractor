@@ -13,6 +13,8 @@ from dotenv import dotenv_values
 from PIL import Image, ImageCms
 
 import ak
+import citadel
+import gsw
 import monument
 from catalog_csv import CSV_COLUMNS, write_csv
 
@@ -29,6 +31,10 @@ MONUMENT_DIR = REPO_DIR / "pdfs" / "monument"
 MONUMENT_INPUT_ENV = "COLORLY_EXTRACTOR_MONUMENT_INPUT_DIR"
 AK_DIR = REPO_DIR / "pdfs" / "ak"
 AK_INPUT_ENV = "COLORLY_EXTRACTOR_AK_INPUT_DIR"
+GSW_DIR = REPO_DIR / "pdfs" / "gsw"
+GSW_INPUT_ENV = "COLORLY_EXTRACTOR_GSW_INPUT_DIR"
+CITADEL_DIR = REPO_DIR / "pdfs" / "citadel"
+CITADEL_INPUT_ENV = "COLORLY_EXTRACTOR_CITADEL_INPUT_DIR"
 OUTPUT_ENV = "COLORLY_EXTRACTOR_OUTPUT_DIR"
 
 # Brand -> the variable that names its PDF folder, and the folder used without it.
@@ -36,6 +42,8 @@ INPUT_BY_BRAND = {
     "vallejo": (INPUT_ENV, DEFAULT_DIR),
     "monument": (MONUMENT_INPUT_ENV, MONUMENT_DIR),
     "ak": (AK_INPUT_ENV, AK_DIR),
+    "gsw": (GSW_INPUT_ENV, GSW_DIR),
+    "citadel": (CITADEL_INPUT_ENV, CITADEL_DIR),
 }
 
 
@@ -659,7 +667,7 @@ def main(argv: list[str] | None = None):
         )
 
     if args.brand != "vallejo":
-        {"monument": monument, "ak": ak}[args.brand].run(input_dir, output_dir)
+        {"monument": monument, "ak": ak, "gsw": gsw, "citadel": citadel}[args.brand].run(input_dir, output_dir)
         return
 
     pdfs = sorted(input_dir.glob("*.pdf"))
