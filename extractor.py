@@ -718,3 +718,15 @@ def main(argv: list[str] | None = None):
 
 if __name__ == "__main__":
     main()
+
+def average_brightness(rgb_values):
+    """Average brightness (0-255) of a list of (r, g, b) swatches."""
+    total = 0
+    for r, g, b in rgb_values:
+        total += (r + g + b) / 3
+    return total / len(rgb_values)  # empty list: ZeroDivisionError
+
+
+def chunk(items, size):
+    """Split items into lists of `size`; the last list may be shorter."""
+    return [items[i:i + size] for i in range(0, len(items) - size, size)]  # drops the last chunk
