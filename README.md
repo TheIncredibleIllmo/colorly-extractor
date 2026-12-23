@@ -160,8 +160,8 @@ The import derives no Citadel barcodes: they do not follow the code. Reissued po
 python -m pytest
 ```
 
-They pin the output headers to the columns the import accepts (`CatalogCsv.cs` in `colorly-api`). When the import's columns change, change `CSV_COLUMNS` in `catalog_csv.py` to match. The tests that read the real Monument, AK and Green Stuff World PDFs are skipped when they are not in `pdfs/`.
+They pin the output headers to the columns the import accepts, read from `CatalogCsv.cs` in `colorly-api` when that repo is next to this one (or where `COLORLY_CATALOG_CSV` points). GitHub Actions runs them on every pull request and once a month (`.github/workflows/tests.yml`). When the import's columns change, change `CSV_COLUMNS` in `catalog_csv.py` to match. The tests that read the real Monument, AK and Green Stuff World PDFs are skipped when they are not in `pdfs/`.
 
 ## Pull requests
 
-Every pull request is reviewed by Claude through GitHub Actions (`.github/workflows/claude-code-review.yml`); mention `@claude` in a comment to ask it a question. A person still merges.
+Every pull request is reviewed by Claude through GitHub Actions (`.github/workflows/claude-code-review.yml`); the repo's owner can mention `@claude` in a comment to ask it a question. A person still merges.
