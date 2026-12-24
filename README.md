@@ -152,7 +152,14 @@ Games Workshop's chart is a picture with no text, so nothing can be read from it
 
 The colour is `hex` when it is flat. For a fade it is `listHex` for shades, gem paints and metals; without one, a shade is its dark end and anything else the middle. A `medium` has no colour. An unknown range or kind, a wrong check digit, a paint listed twice or a code on two paints stops the run.
 
-The import derives no Citadel barcodes: they do not follow the code. Reissued pots get a new barcode, and the catalog keeps one per pot size.
+The import derives no Citadel barcodes: they do not follow the code. Reissued pots get a new barcode while the code on the pot stays, so a paint can have several real ones (`21-18` is sold as `5011921187126` and as `5011921196302`). The catalog keeps them all: importing a second one adds it.
+
+How to accept a barcode, since a shop's list can be wrong or old:
+
+- from a pot in hand, or
+- from a shop page that shows the short code and the barcode together, when the barcode is in no other product of that shop (some shops repeat one number on dozens of paints).
+
+A matching name alone is not enough, and a wrong check digit is always refused.
 
 ## Tests
 
