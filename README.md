@@ -1,6 +1,6 @@
 # colorly-extractor
 
-Reads Vallejo's, Monument's, AK's and Green Stuff World's PDF colour charts, and a list of Citadel's paints, and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
+Reads Vallejo's, Monument's, AK's, Green Stuff World's and AMMO's PDF colour charts, and a list of Citadel's paints, and writes the CSV files the Colorly catalog import takes (Admin, `POST` a CSV; see [database-seeding](../colorly-api/docs/workflows/database-seeding.md)).
 
 ## Setup
 
@@ -35,6 +35,8 @@ For **Green Stuff World**, put its paint brochure in `pdfs/gsw/` and run `python
 
 For **Citadel**, put `paints.csv` in `pdfs/citadel/` and run `python extractor.py --brand citadel`. See [Citadel](#citadel).
 
+For **AMMO** (ATOM and Ionic), put its two PDFs in `pdfs/ammo/` and run `python extractor.py --brand ammo`. See [AMMO](#ammo).
+
 ### Using other folders
 
 By default both folders are inside the repo. To use others without putting a path in the code, copy `.env.example` to `.env` (gitignored, so your paths stay on your machine) and fill in:
@@ -45,6 +47,7 @@ COLORLY_EXTRACTOR_MONUMENT_INPUT_DIR=/path/to/monument-charts
 COLORLY_EXTRACTOR_AK_INPUT_DIR=/path/to/ak-pdfs
 COLORLY_EXTRACTOR_GSW_INPUT_DIR=/path/to/gsw-brochure
 COLORLY_EXTRACTOR_CITADEL_INPUT_DIR=/path/to/citadel-list
+COLORLY_EXTRACTOR_AMMO_INPUT_DIR=/path/to/ammo-charts
 COLORLY_EXTRACTOR_OUTPUT_DIR=/path/to/csv
 ```
 
@@ -137,6 +140,26 @@ A type, a row or a page that cannot be read completely stops the run.
 | `nameEs`, `barcode` | from the optional `names_es.csv` and `barcodes.csv`, as for AK. The import derives most barcodes itself (`GreenStuffWorldBarcodes.cs` in `colorly-api`) |
 
 What Green Stuff World released after the brochure (airbrush, dry brush, flexible and vivid metallic paints, opaque and transparent inks) is not in it, so it is not in the CSV.
+
+## AMMO
+
+`ammo.py` reads the ruled tables of two AMMO by Mig Jimenez documents, both needed, whatever the files are called:
+
+| Document | Gives |
+|---|---|
+| ATOM guide ("Guía de uso", with the conversion chart) | 181 rows: `ATOM-20000` to `ATOM-20179`, and the thinner `ATOM-20500` |
+| Ionic Smart Colors leaflet | 180 rows: `IONIC-0001` to `IONIC-0180` |
+
+| Column | How it is filled |
+|---|---|
+| `category` | `ATOM` or `Ionic` |
+| `name`, `nameEs` | the chart prints them in capitals; codes such as RAL, RLM or NATO stay so. The leaflet leaves out most Spanish accents, which `SPANISH_FIXES` puts back |
+| `hex` | the middle of the colour cell on the rendered page, not counting the reference printed over it. Some look odd for their name (Sapphire Blue is pale, Baby Blue is teal): the bottles are the same |
+| `finish` | ATOM `Matte` and Ionic `Satin` ("semi-matte"), as the documents say; metallics `Gloss`; satin whites and blacks by their name |
+| `volumeMl` | 20 |
+| `barcode` | from an optional `barcodes.csv`, as for Monument. The import derives them all itself (`AmmoBarcodes.cs` in `colorly-api`) |
+
+The guide also says which ATOM paint replaces each older `A.MIG` paint. It shows no colour for those, so they are not in the CSV.
 
 ## Citadel
 

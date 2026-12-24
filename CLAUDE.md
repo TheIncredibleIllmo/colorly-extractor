@@ -1,8 +1,8 @@
 # colorly-extractor
 
-Python script that turns Vallejo's, Monument's, AK's and Green Stuff World's PDF colour charts, and a compiled list of Citadel's paints, into the CSV files the Colorly catalog import takes. Design docs live in the sibling repo: [colorly-api/docs](../colorly-api/docs/README.md), especially `workflows/database-seeding.md`.
+Python script that turns Vallejo's, Monument's, AK's, Green Stuff World's and AMMO's PDF colour charts, and a compiled list of Citadel's paints, into the CSV files the Colorly catalog import takes. Design docs live in the sibling repo: [colorly-api/docs](../colorly-api/docs/README.md), especially `workflows/database-seeding.md`.
 
-**Current state:** `extractor.py` (the command, and Vallejo's reader), `monument.py`, `ak.py`, `gsw.py` and `citadel.py` (one reader per brand), `catalog_csv.py` (the CSV columns they all write), `inputs.py` (the optional barcode and Spanish-name files). The PDFs and the CSVs are not committed.
+**Current state:** `extractor.py` (the command, and Vallejo's reader), `monument.py`, `ak.py`, `gsw.py`, `citadel.py` and `ammo.py` (one reader per brand), `catalog_csv.py` (the CSV columns they all write), `inputs.py` (the optional barcode and Spanish-name files). The PDFs and the CSVs are not committed.
 
 ## Commands
 
